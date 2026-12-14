@@ -1,0 +1,34 @@
+; --- PHASE A: ENCRYPTION ---
+START:  LOADKEY SECRET_KEY   ; Load 16-bit key (0xA5A5) into KEY register
+
+        LOAD    PASS_0       ; Load 1st password word (0x1234) into ACC
+        ENCRYPT              ; ACC = ROTL4(ACC XOR KEY) -> 0x791B
+        STORE   CIPHER_0     ; Save scrambled word to RAM
+
+        LOAD    PASS_1       ; Load 2nd password word (0x5678) into ACC
+        ENCRYPT              ; ACC = ROTL4(ACC XOR KEY) -> 0x3DDD
+        STORE   CIPHER_1     ; Save scrambled word to RAM
+
+        HALT                 ; Step 3: Pause here to inspect scrambled CIPHER_0/1 in RAM
+
+; --- PHASE B: DECRYPTION ---
+RECOVER: LOADKEY SECRET_KEY  ; Ensure KEY register holds 0xA5A5
+
+        LOAD    CIPHER_0     ; Load ciphertext 0x791B
+        DECRYPT              ; ACC = ROTR4(ACC) XOR KEY -> 0x1234
+        STORE   PLAIN_0      ; Restore original word 1
+
+        LOAD    CIPHER_1     ; Load ciphertext 0x3DDD
+        DECRYPT              ; ACC = ROTR4(ACC) XOR KEY -> 0x5678
+        STORE   PLAIN_1      ; Restore original word 2
+
+        HALT                 ; Final halt: verify PLAIN_0/1 == PASS_0/1
+
+; --- DATA SEGMENT ---
+SECRET_KEY: .data 1 0xA5A5   ; 16-bit symmetric key
+PASS_0:     .data 1 0x1234   ; Plaintext word 0
+PASS_1:     .data 1 0x5678   ; Plaintext word 1
+CIPHER_0:   .data 1 0x0000   ; Output buffer for ciphertext 0
+CIPHER_1:   .data 1 0x0000   ; Output buffer for ciphertext 1
+PLAIN_0:    .data 1 0x0000   ; Output buffer for decrypted word 0
+PLAIN_1:    .data 1 0x0000   ; Output buffer for decrypted word 1
