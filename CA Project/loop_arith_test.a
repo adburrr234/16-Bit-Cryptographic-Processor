@@ -1,0 +1,23 @@
+; --- ARITHMETIC, LOOP & CONDITIONAL BRANCHING TESTBENCH ---
+; Computes SUM = 5 + 4 + 3 + 2 + 1 = 15 (0x000F)
+; Verifies LOAD, STORE, ADD, SUB, JMPZ, JMP, and HALT
+
+LOOP:   LOAD    COUNT        ; [Addr 00] Load current loop counter into ACC
+        JMPZ    DONE         ; [Addr 01] If ACC == 0, exit loop to DONE (Addr 9)
+
+        LOAD    SUM          ; [Addr 02] Load running sum into ACC
+        ADD     COUNT        ; [Addr 03] ACC <- SUM + COUNT
+        STORE   SUM          ; [Addr 04] Save updated sum back to RAM[11]
+
+        LOAD    COUNT        ; [Addr 05] Reload COUNT into ACC
+        SUB     ONE          ; [Addr 06] ACC <- COUNT - 1
+        STORE   COUNT        ; [Addr 07] Save decremented COUNT to RAM[10]
+
+        JMP     LOOP         ; [Addr 08] Unconditional jump back to LOOP (Addr 0)
+
+DONE:   HALT                 ; [Addr 09] Stop execution (PC=10, STATUS=1)
+
+; --- DATA SEGMENT ---
+COUNT:  .data 1 0x0005       ; [Addr 10] Initial loop counter = 5 (Final: 0x0000)
+SUM:    .data 1 0x0000       ; [Addr 11] Running sum buffer (Final: 0x000F = 15)
+ONE:    .data 1 0x0001       ; [Addr 12] Constant decrement value = 1
